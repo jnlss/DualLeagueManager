@@ -1,7 +1,7 @@
 """Rutas de fichajes y transferencias"""
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from src.database.models import (db, Club, Player, PlayerContract, MarketRequest, 
+from ..database.models import (db, Club, Player, PlayerContract, MarketRequest, 
                                  Transaction)
 from datetime import datetime
 

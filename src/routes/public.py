@@ -1,6 +1,6 @@
 """Rutas públicas (sin autenticación)"""
 from flask import Blueprint, render_template
-from src.database.models import Club, Player, db
+from ..database.models import Club, Player, db
 
 bp = Blueprint('public', __name__)
 

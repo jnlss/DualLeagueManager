@@ -3,11 +3,11 @@ import os
 import sys
 from pathlib import Path
 
-# Agregar parent directory al path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Agregar carpeta src al path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.database.models import db, User, Club, Player, PlayerContract, Transaction
-from src.config import config
+from models import db, User, Club, Player, PlayerContract, Transaction
+from config import config
 from flask import Flask
 from werkzeug.security import generate_password_hash
 

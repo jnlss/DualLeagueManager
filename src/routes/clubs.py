@@ -1,7 +1,7 @@
 """Rutas de gestión de clubes"""
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from src.database.models import db, Club, PlayerContract, Player
+from ..database.models import db, Club, PlayerContract, Player
 
 bp = Blueprint('clubs', __name__, url_prefix='/clubs')
 

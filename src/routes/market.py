@@ -1,7 +1,7 @@
 """Rutas del mercado de jugadores"""
 from flask import Blueprint, render_template, request, jsonify
 from flask_login import login_required, current_user
-from src.database.models import db, Player, Club, PlayerContract
+from ..database.models import db, Player, Club, PlayerContract
 
 bp = Blueprint('market', __name__, url_prefix='/market')
 

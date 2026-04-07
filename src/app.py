@@ -2,9 +2,9 @@
 import os
 from flask import Flask, render_template, redirect, url_for
 from flask_login import LoginManager, login_required
-from src.config import config
-from src.database.models import db, User
-from src.routes import auth_bp, clubs_bp, market_bp, transfers_bp, stats_bp, public_bp
+from .config import config
+from .database.models import db, User
+from . import routes
 
 def create_app(config_name='development'):
     """Factory para crear la aplicación Flask"""
@@ -28,12 +28,12 @@ def create_app(config_name='development'):
         return User.query.get(int(user_id))
     
     # Registrar blueprints
-    app.register_blueprint(public_bp.bp)
-    app.register_blueprint(auth_bp.bp)
-    app.register_blueprint(clubs_bp.bp)
-    app.register_blueprint(market_bp.bp)
-    app.register_blueprint(transfers_bp.bp)
-    app.register_blueprint(stats_bp.bp)
+    app.register_blueprint(routes.public_bp.bp)
+    app.register_blueprint(routes.auth_bp.bp)
+    app.register_blueprint(routes.clubs_bp.bp)
+    app.register_blueprint(routes.market_bp.bp)
+    app.register_blueprint(routes.transfers_bp.bp)
+    app.register_blueprint(routes.stats_bp.bp)
     
     # Crear contexto para comandos
     with app.app_context():
@@ -47,6 +47,4 @@ def create_app(config_name='development'):
     return app
 
 
-if __name__ == '__main__':
-    app = create_app(os.getenv('FLASK_ENV', 'development'))
-    app.run(debug=True, host='0.0.0.0', port=5000)
+
