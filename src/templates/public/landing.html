@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Página Principal - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="landing">
+    <div class="hero">
+        <h1>⚽ Dual-League Manager</h1>
+        <p>Crea y gestiona tu propio club de fútbol</p>
+        <p class="subtitle">Explora el mercado, ficha jugadores y lleva tu equipo a la gloria</p>
+        
+        {% if not current_user.is_authenticated %}
+            <div class="hero-actions">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Comenzar Ahora</a>
+                <a href="{{ url_for('public.market') }}" class="btn btn-secondary btn-lg">Explorar Mercado</a>
+            </div>
+        {% else %}
+            <div class="hero-actions">
+                <a href="{{ url_for('clubs.dashboard') }}" class="btn btn-primary btn-lg">Mi Dashboard</a>
+                <a href="{{ url_for('market.players') }}" class="btn btn-secondary btn-lg">Ir al Mercado</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="features">
+        <div class="feature-card">
+            <h3>📊 Gestión de Clubes</h3>
+            <p>Crea tu club con presupuesto inicial y comienza a construir tu plantilla ganadora.</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>🎯 Mercado de Fichajes</h3>
+            <p>Acceso a una base de datos de 25+ jugadores de las 5 grandes ligas europeas.</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>💰 Control de Presupuesto</h3>
+            <p>Administra tu presupuesto de forma inteligente y negocia fichajes estratégicos.</p>
+        </div>
+        
+        <div class="feature-card">
+            <h3>📈 Estadísticas en Tiempo Real</h3>
+            <p>Visualiza el rendimiento de tu equipo con análisis detallados y métricas.</p>
+        </div>
+    </div>
+    
+    <div class="stats-section">
+        <h2>Bienvenido a Dual-League Manager</h2>
+        <p>{{ total_clubs }} clubes • {{ total_players }} jugadores disponibles</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Plantilla - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="squad">
+    <h1>Plantilla de {{ club.name }}</h1>
+    
+    <div class="squad-stats">
+        <p>Total de jugadores: {{ squad|length }}/18</p>
+    </div>
+    
+    {% if squad %}
+        <div class="squad-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Posición</th>
+                        <th>Liga</th>
+                        <th>Rating</th>
+                        <th>Valor</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in squad %}
+                        <tr>
+                            <td>{{ item.player.name }}</td>
+                            <td>{{ item.player.position }}</td>
+                            <td>{{ item.player.league }}</td>
+                            <td>{{ item.player.rating }}</td>
+                            <td>${{ "%.0f"|format(item.player.value) }}</td>
+                            <td>
+                                <form action="{{ url_for('transfers.release_player', player_id=item.player.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm">Liberar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Tu plantilla está vacía. <a href="{{ url_for('market.players') }}">Ir al mercado</a></p>
+    {% endif %}
+</div>
+{% endblock %}

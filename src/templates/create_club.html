@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Club - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="create-club-container">
+    <h1>Crear Tu Club</h1>
+    
+    <div class="create-club-form">
+        <form method="POST">
+            <div class="form-group">
+                <label for="name">Nombre del Club:</label>
+                <input type="text" id="name" name="name" required placeholder="Ej: Mi Equipo F.C.">
+            </div>
+            
+            <div class="form-group">
+                <label for="budget">Presupuesto Inicial ($):</label>
+                <input type="number" id="budget" name="budget" value="5000000" min="1000000" step="100000">
+            </div>
+            
+            <div class="form-info">
+                <h3>Información:</h3>
+                <ul>
+                    <li>Máximo 18 jugadores por plantilla</li>
+                    <li>Gesiona tu presupuesto para fichajes</li>
+                    <li>Acceso a mercado global de 25+ jugadores</li>
+                    <li>Analiza estadísticas de tu equipo</li>
+                </ul>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Crear Club</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

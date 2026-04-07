@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Mercado de Jugadores - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="market">
+    <h1>Mercado de Jugadores</h1>
+    
+    <div class="market-info">
+        <p>Tu plantilla: {{ squad_count }}/18 jugadores</p>
+    </div>
+    
+    <div class="market-filters">
+        <form method="GET">
+            <div class="filter-group">
+                <input type="text" name="search" placeholder="Buscar jugador..." value="{{ current_search or '' }}">
+            </div>
+            
+            <div class="filter-group">
+                <select name="position">
+                    <option value="">Todas las posiciones</option>
+                    {% for pos in positions %}
+                        <option value="{{ pos }}" {% if current_position == pos %}selected{% endif %}>{{ pos }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <select name="league">
+                    <option value="">Todas las ligas</option>
+                    {% for league in leagues %}
+                        <option value="{{ league }}" {% if current_league == league %}selected{% endif %}>{{ league }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </form>
+    </div>
+    
+    <div class="players-grid">
+        {% if players %}
+            {% for player in players %}
+                <div class="player-card">
+                    <h3>{{ player.name }}</h3>
+                    <div class="player-info">
+                        <p><strong>Posición:</strong> {{ player.position }}</p>
+                        <p><strong>Liga:</strong> {{ player.league }}</p>
+                        <p><strong>Rating:</strong> {{ player.rating }}/10</p>
+                        <p><strong>Valor:</strong> ${{ "%.0f"|format(player.value) }}</p>
+                    </div>
+                    <form action="{{ url_for('transfers.sign_player') }}" method="POST" style="display:inline;">
+                        <input type="hidden" name="player_id" value="{{ player.id }}">
+                        <button type="submit" class="btn btn-primary">Fichar</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No hay jugadores disponibles con esos filtros.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

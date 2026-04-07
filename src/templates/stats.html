@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <h1>Estadísticas - {{ club.name }}</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Plantilla</h3>
+            <p class="stat-value">{{ total_players }}/18</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Valor Total</h3>
+            <p class="stat-value">${{ "%.0f"|format(total_value) }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Rating Promedio</h3>
+            <p class="stat-value">{{ avg_rating }}/10</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Presupuesto Disponible</h3>
+            <p class="stat-value">${{ "%.0f"|format(available_budget) }}</p>
+        </div>
+    </div>
+    
+    <div class="stats-details">
+        <h2>Distribución por Posición</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Posición</th>
+                    <th>Cantidad</th>
+                    <th>Rating Promedio</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position, stats in position_stats.items() %}
+                    <tr>
+                        <td>{{ position }}</td>
+                        <td>{{ stats.count }}</td>
+                        <td>{{ stats.avg_rating }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

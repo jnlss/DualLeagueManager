@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitudes - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="requests">
+    <h1>Solicitudes de Fichaje</h1>
+    
+    <div class="requests-tabs">
+        <h2>Solicitudes Enviadas</h2>
+        
+        {% if sent_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jugador</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in sent_requests %}
+                        <tr>
+                            <td>{{ req.player.name }}</td>
+                            <td>{{ req.request_type }}</td>
+                            <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                            <td>{{ req.created_at.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No hay solicitudes enviadas.</p>
+        {% endif %}
+        
+        <h2>Solicitudes Recibidas</h2>
+        
+        {% if received_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Club</th>
+                        <th>Jugador</th>
+                        <th>Tipo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in received_requests %}
+                        <tr>
+                            <td>{{ req.from_club.name }}</td>
+                            <td>{{ req.player.name }}</td>
+                            <td>{{ req.request_type }}</td>
+                            <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No hay solicitudes recibidas.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
