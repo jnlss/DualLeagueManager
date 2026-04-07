@@ -9,7 +9,9 @@ from . import routes
 def create_app(config_name='development'):
     """Factory para crear la aplicación Flask"""
     
-    app = Flask(__name__, template_folder='templates', static_folder='static')
+    app = Flask(__name__, 
+                template_folder=os.path.join(os.path.dirname(__file__), 'templates'),
+                static_folder=os.path.join(os.path.dirname(__file__), '..', 'static'))
     
     # Cargar configuración
     app.config.from_object(config[config_name])
@@ -28,12 +30,12 @@ def create_app(config_name='development'):
         return User.query.get(int(user_id))
     
     # Registrar blueprints
-    app.register_blueprint(routes.public_bp.bp)
-    app.register_blueprint(routes.auth_bp.bp)
-    app.register_blueprint(routes.clubs_bp.bp)
-    app.register_blueprint(routes.market_bp.bp)
-    app.register_blueprint(routes.transfers_bp.bp)
-    app.register_blueprint(routes.stats_bp.bp)
+    app.register_blueprint(routes.public.bp)
+    app.register_blueprint(routes.auth.bp)
+    app.register_blueprint(routes.clubs.bp)
+    app.register_blueprint(routes.market.bp)
+    app.register_blueprint(routes.transfers.bp)
+    app.register_blueprint(routes.stats.bp)
     
     # Crear contexto para comandos
     with app.app_context():

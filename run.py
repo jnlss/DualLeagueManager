@@ -2,11 +2,11 @@
 import os
 import sys
 
-# Agregar la carpeta src al path para que pueda importar módulos
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+# Agregar la carpeta raíz al path para que pueda importar módulos
+sys.path.insert(0, os.path.dirname(__file__))
 
 # Importar la aplicación
-from app import create_app
+from src.app import create_app
 
 if __name__ == '__main__':
     # Crear la aplicación
