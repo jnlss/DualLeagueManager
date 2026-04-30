@@ -1,235 +1,148 @@
+
 # Dual-League Manager
 
-Una aplicación web de gestión de clubes de fútbol basada en las grandes ligas europeas (LaLiga, Premier League). Permite a los usuarios crear y gestionar su propio club, fichajes de jugadores, control de presupuesto y visualización de estadísticas.
+Una aplicación web de gestión de clubes de fútbol profesional basada en las grandes ligas europeas. Gestiona tu presupuesto, ficha estrellas en el mercado y compite por tener la mejor plantilla.
 
-## 📋 Tabla de Contenidos
+---
 
-- [Características](#características)
-- [Requisitos del Sistema](#requisitos-del-sistema)
-- [Instalación](#instalación)
-- [Configuración](#configuración)
-- [Uso](#uso)
-- [Estructura del Proyecto](#estructura-del-proyecto)
-- [API Endpoints](#api-endpoints)
-- [Base de Datos](#base-de-datos)
-- [Autores](#autores)
+## Guía de Inicio Rápido (Instalación desde cero)
 
-## ✨ Características
+Sigue estos pasos en orden para configurar el proyecto en tu ordenador local:
 
-- **Registro e Inicio de Sesión**: Sistema de autenticación seguro para usuarios
-- **Gestión de Clubes**: Crear y editar clubes de fútbol con presupuesto inicial
-- **Mercado de Fichajes**: Exploración de jugadores disponibles con filtros por posición y liga
-- **Gestión de Plantilla**: Fichaje y liberación de jugadores (máximo 18 jugadores por equipo)
-- **Control de Presupuesto**: Seguimiento del presupuesto del club
-- **Estadísticas del Equipo**: Visualización de métricas y análisis del equipo
-- **Sistema de Solicitudes**: Peticiones de fichaje entre clubes y jugadores
+### 1. Descomprimir y Abrir
+1. Localiza el archivo `.zip` del proyecto.
+2. Haz clic derecho y selecciona **Extraer todo...**.
+3. Abre **Visual Studio Code**.
+4. Ve a `Archivo > Abrir carpeta...` y selecciona la carpeta que acabas de descomprimir (`DualLeagueManager3`).
 
-## 🔧 Requisitos del Sistema
+### 2. Configurar el Entorno Virtual (venv)
+Es fundamental que el entorno esté configurado correctamente para tu usuario de Windows.
 
-- Python 3.8+
-- SQLite3
-- Navegador web moderno
-- Git
+* **Si ya existe una carpeta `venv` o `mi_entorno`:**
+    Debes borrarla antes de empezar, ya que las rutas internas están ligadas al ordenador original.
+    1. Haz clic derecho sobre la carpeta `venv` en VS Code y selecciona **Eliminar**.
+    
+* **Crear el nuevo entorno:**
+    Abre una terminal en VS Code (`Ctrl + Ñ`) y escribe:
+    ```powershell
+    python -m venv venv
+    ```
 
-## 📥 Instalación
+* **Activar el entorno:**
+    Si recibes un error de "script bloqueado", primero ejecuta:
+    ```powershell
+    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+    ```
+    Luego actívalo con:
+    ```powershell
+    .\venv\Scripts\activate
+    ```
+    *(Sabrás que está activo porque aparecerá `(venv)` en verde al inicio de la línea).*
 
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/jnlss/DualLeagueManager.git
-cd DualLeagueManager
-```
-
-### 2. Crear un entorno virtual
-
-```bash
-# En Windows
-python -m venv venv
-venv\Scripts\activate
-
-# En Linux/Mac
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Instalar dependencias
-
-```bash
+### 3. Instalar Dependencias
+Con el entorno activo, instala todas las librerías necesarias (Flask, SQLAlchemy, Playwright, etc.):
+```powershell
 pip install -r requirements.txt
 ```
 
-### 4. Inicializar la base de datos
+### 4. Instalar Navegadores para Tests
+Para que las pruebas automatizadas funcionen, instala los motores de navegación:´
+´´´
+pip install pytest-playwright 
+´´´
 
-```bash
-python src/database/init_db.py
+pip
+```powershell
+playwright install
 ```
 
-## ⚙️ Configuración
+---
 
-### Variables de Entorno
+## Ejecución de la Aplicación
 
-Crea un archivo `.env` en la raíz del proyecto:
+Para poner en marcha el servidor web:
 
-```env
-FLASK_ENV=development
-FLASK_DEBUG=True
-SECRET_KEY=your-secret-key-here
-DATABASE=data/football_manager.db
-```
+1. Asegúrate de estar en la carpeta raíz.
+2. Ejecuta el archivo de inicio:
+   ```powershell
+   python run_app.py
+   ```
+3. Si tienes una versión superior a python 3.12 utliza este comando 
+    ```
+    pip install --upgrade SQLAlchemy 
+    ´´
 
-### Base de Datos
+4. Abre tu navegador y ve a: `http://127.0.0.1:5000`
 
-La base de datos se inicializará automáticamente al ejecutar `init_db.py`. Contiene las siguientes tablas:
+---
 
-- `users`: Información de usuarios
-- `clubs`: Datos de clubes
-- `players`: Base de datos de jugadores disponibles
-- `player_contracts`: Contratos activos
-- `market_requests`: Solicitudes de fichaje
-- `transactions`: Historial de transacciones
+## Pruebas de Testeo (Playwright)
 
-## 🚀 Uso
+Hemos incluido una suite de pruebas para asegurar que el mercado de fichajes y el login funcionan correctamente.
 
-### Iniciar la aplicación
+### Cómo ejecutar los tests:
+**Importante:** El servidor (`run_app.py`) debe estar encendido en una terminal mientras ejecutas los tests en otra terminal diferente.
 
-```bash
-python src/app.py
-```
+* **Ejecución estándar (rápida):**
+    ```powershell
+    pytest
+    ```
+* **Modo Visual (ver al robot navegar):**
+    ```powershell
+    python -m pytest --headed --slowmo 2000
+    ```
+* **Ejecutar un test específico:**
+    ```powershell
+    pytest tests/test_funcionalidades.py
+    ```
 
-La aplicación estará disponible en `http://localhost:5000`
+---
 
-### Crear cuenta
+## Características Principales
 
-1. Accede a la página de registro
-2. Selecciona tu rol (Club Manager o Jugador)
-3. Completa el formulario
-4. Inicia sesión con tus credenciales
+- **Doble Rol**: Regístrate como **Manager** (para gestionar un club) o como **Jugador** (para recibir ofertas).
+- **Mercado Dinámico**: Filtra jugadores por posición (PG, DEF, MED, DEL) y liga.
+- **Sistema de Fichajes**: Control de presupuesto, cláusulas de rescisión y contratos de agentes libres.
+- **Gestión de Plantilla**: Límite de 18 jugadores por equipo para mantener la competitividad.
+- **Estadísticas Avanzadas**: Cálculo automático de valor de mercado y media de valoración (rating) del equipo.
 
-### Gestionar tu Club
+---
 
-1. Crea tu club desde el dashboard
-2. Define el nombre y presupuesto inicial
-3. Accede al mercado de fichajes
-4. Ficha jugadores según tu presupuesto
-5. Gestiona tu plantilla (máximo 18 jugadores)
+## Estructura Técnica
 
-## 📁 Estructura del Proyecto
-
-```
-DualLeagueManager/
+### Árbol de Directorios
+```text
+DualLeagueManager3/
 ├── src/
-│   ├── app.py                 # Aplicación principal (Flask)
-│   ├── config.py              # Configuración
-│   ├── database/
-│   │   ├── __init__.py
-│   │   ├── init_db.py         # Inicialización de BD
-│   │   └── models.py          # Modelos de datos (ORM)
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   ├── auth.py            # Rutas de autenticación
-│   │   ├── clubs.py           # Rutas de clubes
-│   │   ├── market.py          # Rutas del mercado
-│   │   ├── transfers.py       # Rutas de fichajes
-│   │   ├── stats.py           # Rutas de estadísticas
-│   │   └── public.py          # Rutas públicas
-│   ├── logic/
-│   │   ├── __init__.py
-│   │   ├── auth_logic.py      # Lógica de autenticación
-│   │   ├── market_logic.py    # Lógica del mercado
-│   │   ├── transfer_logic.py  # Lógica de fichajes
-│   │   └── stats_logic.py     # Lógica de estadísticas
-│   └── templates/
-│       ├── base.html          # Plantilla base
-│       ├── login.html
-│       ├── register.html
-│       ├── dashboard.html
-│       ├── market.html
-│       ├── transfers.html
-│       ├── stats.html
-│       └── public.html
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── main.js
-├── data/
-│   └── football_manager.db    # Base de datos SQLite
-├── requirements.txt           # Dependencias de Python
-├── .env.example              # Ejemplo de variables de entorno
-├── .gitignore                # Archivos a ignorar en git
-└── README.md                 # Este archivo
+│   ├── database/       # Modelos de SQLAlchemy (User, Club, Player)
+│   ├── routes/         # Lógica de negocio (auth, market, transfers...)
+│   └── templates/      # Archivos HTML (Jinja2)
+├── tests/              # Pruebas automatizadas de Playwright
+├── run_app.py          # Punto de entrada de la aplicación
+├── requirements.txt    # Librerías necesarias
+└── football_manager.db # Base de Datos SQLite
 ```
 
-## 🔌 API Endpoints
+### Tecnologías utilizadas
+- **Backend**: Python 3.8+ con Flask.
+- **Base de Datos**: SQLite3 con SQLAlchemy ORM.
+- **Frontend**: HTML5, CSS3 (Bootstrap) y Jinja2.
+- **Testing**: Playwright y Pytest.
 
-### Autenticación
-- `POST /auth/register` - Registrar nuevo usuario
-- `POST /auth/login` - Iniciar sesión
-- `GET /auth/logout` - Cerrar sesión
+---
 
-### Clubes
-- `GET /api/clubs` - Listar clubes (públicos)
-- `POST /api/clubs` - Crear un nuevo club
-- `GET /api/clubs/<id>` - Obtener detalles del club
-- `PUT /api/clubs/<id>` - Actualizar club
-- `GET /api/clubs/<id>/squad` - Obtener plantilla del club
+## API Endpoints principales
+- `POST /auth/register` - Registro de nuevos usuarios.
+- `GET /market/players` - Mercado de fichajes.
+- `POST /transfers/sign` - Ejecutar un fichaje.
+- `GET /stats/club` - Estadísticas de rendimiento.
 
-### Mercado
-- `GET /api/market/players` - Listar jugadores disponibles
-- `GET /api/market/players/<id>` - Detalles del jugador
-- `GET /api/market/search` - Buscar jugadores con filtros
-
-### Fichajes
-- `POST /api/transfers/sign` - Fichar un jugador
-- `POST /api/transfers/release` - Liberar un jugador
-- `POST /api/transfers/request` - Crear solicitud de fichaje
-- `GET /api/transfers/requests` - Listar solicitudes
-- `PUT /api/transfers/requests/<id>` - Aceptar/rechazar solicitud
-
-### Estadísticas
-- `GET /api/stats/club/<id>` - Estadísticas del club
-- `GET /api/stats/squad/<id>` - Estadísticas de la plantilla
-
-## 🗄️ Base de Datos
-
-### Tablas Principales
-
-**Users**
-```sql
-id | email | password | role | created_at | updated_at
 ```
 
-**Clubs**
-```sql
-id | name | manager_id | budget | available_budget | created_at
-```
+### Instrucciones para guardar el archivo:
+1. Abre tu archivo `README.md` actual en VS Code.
+2. Borra todo lo que tiene.
+3. Pega este nuevo contenido.
+4. Pulsa `Ctrl + S` para guardar.
 
-**Players**
-```sql
-id | name | position | rating | value | league | status
-```
-
-**Player_Contracts**
-```sql
-id | player_id | club_id | contract_type | salary | start_date | end_date
-```
-
-**Market_Requests**
-```sql
-id | from_club_id | to_player_id | status | created_at | response_date
-```
-
-## 👥 Autores
-
-- Pablo Gómez Romero
-- Juan Luis Sanz Toledano
-- Arturo Márquez Avellan
-- Andrés Moreno García
-
-## 📄 Licencia
-
-Este proyecto es desarrollado como parte de la asignatura de Ingeniería del Software.
-
-## 📞 Soporte
-
-Para reportar problemas o sugerencias, crear un issue en el repositorio.
+¡Ahora cualquier persona que descargue tu proyecto podrá configurarlo en 2 minutos sin errores!

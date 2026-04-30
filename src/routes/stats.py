@@ -1,7 +1,7 @@
 """Rutas de estadísticas"""
 from flask import Blueprint, render_template, jsonify
 from flask_login import login_required, current_user
-from ..database.models import db, Club, Player, PlayerContract
+from src.database.models import db, Club, Player, PlayerContract
 from sqlalchemy import func
 
 bp = Blueprint('stats', __name__, url_prefix='/stats')

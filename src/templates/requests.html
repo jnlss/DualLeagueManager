@@ -4,62 +4,130 @@
 
 {% block content %}
 <div class="requests">
-    <h1>Solicitudes de Fichaje</h1>
-    
-    <div class="requests-tabs">
-        <h2>Solicitudes Enviadas</h2>
-        
-        {% if sent_requests %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>Jugador</th>
-                        <th>Tipo</th>
-                        <th>Estado</th>
-                        <th>Fecha</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for req in sent_requests %}
-                        <tr>
-                            <td>{{ req.player.name }}</td>
-                            <td>{{ req.request_type }}</td>
-                            <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
-                            <td>{{ req.created_at.strftime('%Y-%m-%d') }}</td>
-                        </tr>
+    <h1>Solicitudes</h1>
+
+    {% if current_user.role == 'player' %}
+        <h2>Solicitar anexión a club</h2>
+        <form action="{{ url_for('transfers.create_player_to_club_request') }}" method="POST">
+            <div class="filter-group">
+                <select name="club_id" required>
+                    <option value="">Selecciona un club</option>
+                    {% for club in clubs %}
+                        <option value="{{ club.id }}">{{ club.name }}</option>
                     {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>No hay solicitudes enviadas.</p>
-        {% endif %}
-        
-        <h2>Solicitudes Recibidas</h2>
-        
-        {% if received_requests %}
-            <table>
-                <thead>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+        </form>
+    {% endif %}
+
+    <h2>Solicitudes enviadas</h2>
+    {% if sent_requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Club</th>
+                    <th>Jugador</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in sent_requests %}
                     <tr>
-                        <th>Club</th>
-                        <th>Jugador</th>
-                        <th>Tipo</th>
-                        <th>Estado</th>
+                        <td>{{ req.club.name }}</td>
+                        <td>{{ req.player.name }}</td>
+                        <td>{{ req.request_kind }}</td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>{{ req.created_at.strftime('%Y-%m-%d') }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for req in received_requests %}
-                        <tr>
-                            <td>{{ req.from_club.name }}</td>
-                            <td>{{ req.player.name }}</td>
-                            <td>{{ req.request_type }}</td>
-                            <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
-                        </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay solicitudes enviadas.</p>
+    {% endif %}
+
+    <h2>Solicitudes recibidas</h2>
+    {% if received_requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Club</th>
+                    <th>Jugador</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in received_requests %}
+                    <tr>
+                        <td>{{ req.club.name }}</td>
+                        <td>{{ req.player.name }}</td>
+                        <td>{{ req.request_kind }}</td>
+                        <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                        <td>
+                            {% if req.status == 'pending' %}
+                                <form action="{{ url_for('transfers.respond_request', req_id=req.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="decision" value="accepted">
+                                    <button type="submit" class="btn btn-primary btn-sm">Aceptar</button>
+                                </form>
+                                <form action="{{ url_for('transfers.respond_request', req_id=req.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="decision" value="rejected">
+                                    <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay solicitudes recibidas.</p>
+    {% endif %}
+
+    {% if current_user.role == 'manager' %}
+        <h2>Acciones del club</h2>
+        <form action="{{ url_for('transfers.create_club_to_player_request') }}" method="POST">
+            <div class="form-group">
+                <label for="player_id_invite">Jugador registrado para invitar:</label>
+                <select id="player_id_invite" name="player_id" required>
+                    <option value="">Selecciona jugador</option>
+                    {% for player in player_profiles %}
+                        <option value="{{ player.id }}">{{ player.name }} ({{ player.position }})</option>
                     {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>No hay solicitudes recibidas.</p>
-        {% endif %}
-    </div>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Solicitar incorporación</button>
+        </form>
+
+        <form action="{{ url_for('transfers.create_precontract_request') }}" method="POST">
+            <div class="form-group">
+                <label for="player_id_precontract">Jugador para preacuerdo (&lt; 1 año de contrato):</label>
+                <select id="player_id_precontract" name="player_id" required>
+                    <option value="">Selecciona jugador</option>
+                    {% for player in player_profiles %}
+                        <option value="{{ player.id }}">{{ player.name }} ({{ player.position }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">Solicitar preacuerdo</button>
+        </form>
+
+        <form action="{{ url_for('transfers.pay_release_clause', player_id=0) }}" method="POST" onsubmit="this.action=this.action.replace('/0/pay','/' + document.getElementById('player_id_clause').value + '/pay');">
+            <div class="form-group">
+                <label for="player_id_clause">Jugador para pagar cláusula:</label>
+                <select id="player_id_clause" required>
+                    <option value="">Selecciona jugador</option>
+                    {% for player in player_profiles %}
+                        <option value="{{ player.id }}">{{ player.name }} - cláusula ${{ "%.0f"|format(player.release_clause or 0) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Pagar cláusula de rescisión</button>
+        </form>
+    {% endif %}
 </div>
 {% endblock %}

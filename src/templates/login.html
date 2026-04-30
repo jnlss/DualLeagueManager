@@ -8,6 +8,7 @@
         <h1>Inicia Sesión</h1>
         
         <form method="POST">
+            <input type="hidden" name="next" value="{{ request.args.get('next') or '' }}">
             <div class="form-group">
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" required>

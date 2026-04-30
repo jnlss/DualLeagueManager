@@ -1,10 +1,39 @@
 """Aplicación principal Flask"""
 import os
-from flask import Flask, render_template, redirect, url_for
-from flask_login import LoginManager, login_required
-from .config import config
-from .database.models import db, User
-from . import routes
+from flask import Flask, redirect, url_for
+from flask_login import LoginManager
+from sqlalchemy import text
+from src.config import config
+from src.database.models import db, User
+from src import routes
+
+def _ensure_schema_compatibility():
+    """Aplica alteraciones mínimas para bases SQLite existentes sin migraciones."""
+    if db.engine.url.get_backend_name() != 'sqlite':
+        return
+
+    column_statements = {
+        'users': [
+            ('phone', 'ALTER TABLE users ADD COLUMN phone VARCHAR(30)'),
+            ('city', 'ALTER TABLE users ADD COLUMN city VARCHAR(120)'),
+            ('birth_date', 'ALTER TABLE users ADD COLUMN birth_date DATE')
+        ],
+        'players': [
+            ('user_id', 'ALTER TABLE players ADD COLUMN user_id INTEGER'),
+            ('release_clause', 'ALTER TABLE players ADD COLUMN release_clause FLOAT')
+        ]
+    }
+
+    for table_name, changes in column_statements.items():
+        existing_columns = {
+            row[1] for row in db.session.execute(text(f'PRAGMA table_info({table_name})')).fetchall()
+        }
+        for column_name, alter_sql in changes:
+            if column_name not in existing_columns:
+                db.session.execute(text(alter_sql))
+
+    db.session.commit()
+
 
 def create_app(config_name='development'):
     """Factory para crear la aplicación Flask"""
@@ -27,7 +56,10 @@ def create_app(config_name='development'):
     
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        try:
+            return db.session.get(User, int(user_id))
+        except (TypeError, ValueError):
+            return None
     
     # Registrar blueprints
     app.register_blueprint(routes.public.bp)
@@ -40,6 +72,7 @@ def create_app(config_name='development'):
     # Crear contexto para comandos
     with app.app_context():
         db.create_all()
+        _ensure_schema_compatibility()
     
     @app.route('/')
     def index():
@@ -47,6 +80,3 @@ def create_app(config_name='development'):
         return redirect(url_for('public.landing'))
     
     return app
-
-
-

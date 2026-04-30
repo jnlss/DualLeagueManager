@@ -1,7 +1,7 @@
 """Rutas de gestión de clubes"""
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, abort
 from flask_login import login_required, current_user
-from ..database.models import db, Club, PlayerContract, Player
+from src.database.models import db, Club, PlayerContract, Player
 
 bp = Blueprint('clubs', __name__, url_prefix='/clubs')
 
@@ -9,6 +9,9 @@ bp = Blueprint('clubs', __name__, url_prefix='/clubs')
 @login_required
 def dashboard():
     """Dashboard principal del club"""
+    if current_user.role == 'player':
+        return redirect(url_for('market.players'))
+
     club = Club.query.filter_by(manager_id=current_user.id).first()
     
     if not club:
@@ -28,6 +31,10 @@ def dashboard():
 @login_required
 def create():
     """Crear un nuevo club"""
+    if current_user.role == 'player':
+        flash('Los jugadores no pueden crear clubes', 'error')
+        return redirect(url_for('market.players'))
+
     # Verificar si el usuario ya tiene un club
     existing_club = Club.query.filter_by(manager_id=current_user.id).first()
     if existing_club:
@@ -35,11 +42,21 @@ def create():
         return redirect(url_for('clubs.dashboard'))
     
     if request.method == 'POST':
-        name = request.form.get('name')
-        budget = float(request.form.get('budget', 5000000))
+        name = (request.form.get('name') or '').strip()
+        budget_raw = request.form.get('budget', 5000000)
         
         if not name:
             flash('El nombre del club es requerido', 'error')
+            return redirect(url_for('clubs.create'))
+
+        try:
+            budget = float(budget_raw)
+        except (TypeError, ValueError):
+            flash('El presupuesto debe ser un número válido', 'error')
+            return redirect(url_for('clubs.create'))
+
+        if budget <= 0:
+            flash('El presupuesto debe ser mayor que 0', 'error')
             return redirect(url_for('clubs.create'))
         
         # Verificar si el nombre ya existe
@@ -65,7 +82,9 @@ def create():
 @bp.route('/<int:club_id>/squad')
 def squad(club_id):
     """Ver plantilla del club"""
-    club = Club.query.get_or_404(club_id)
+    club = db.session.get(Club, club_id)
+    if not club:
+        abort(404)
     contracts = PlayerContract.query.filter_by(club_id=club_id).all()
     
     squad_players = []
@@ -80,7 +99,9 @@ def squad(club_id):
 @bp.route('/<int:club_id>/stats')
 def stats(club_id):
     """Estadísticas del club"""
-    club = Club.query.get_or_404(club_id)
+    club = db.session.get(Club, club_id)
+    if not club:
+        abort(404)
     
     contracts = PlayerContract.query.filter_by(club_id=club_id).all()
     total_value = sum(c.player.value for c in contracts)

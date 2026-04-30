@@ -7,7 +7,11 @@
     <h1>Mercado de Jugadores</h1>
     
     <div class="market-info">
-        <p>Tu plantilla: {{ squad_count }}/18 jugadores</p>
+        {% if squad_count is not none %}
+            <p>Tu plantilla: {{ squad_count }}/18 jugadores</p>
+        {% else %}
+            <p>Vista de mercado en modo solo lectura para jugadores</p>
+        {% endif %}
     </div>
     
     <div class="market-filters">
@@ -49,10 +53,12 @@
                         <p><strong>Rating:</strong> {{ player.rating }}/10</p>
                         <p><strong>Valor:</strong> ${{ "%.0f"|format(player.value) }}</p>
                     </div>
-                    <form action="{{ url_for('transfers.sign_player') }}" method="POST" style="display:inline;">
-                        <input type="hidden" name="player_id" value="{{ player.id }}">
-                        <button type="submit" class="btn btn-primary">Fichar</button>
-                    </form>
+                    {% if can_interact %}
+                        <form action="{{ url_for('transfers.sign_player') }}" method="POST" style="display:inline;">
+                            <input type="hidden" name="player_id" value="{{ player.id }}">
+                            <button type="submit" class="btn btn-primary">Fichar</button>
+                        </form>
+                    {% endif %}
                 </div>
             {% endfor %}
         {% else %}

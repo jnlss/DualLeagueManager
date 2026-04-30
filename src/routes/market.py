@@ -1,7 +1,7 @@
 """Rutas del mercado de jugadores"""
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, abort
 from flask_login import login_required, current_user
-from ..database.models import db, Player, Club, PlayerContract
+from src.database.models import db, Player, Club, PlayerContract
 
 bp = Blueprint('market', __name__, url_prefix='/market')
 
@@ -27,9 +27,11 @@ def players():
     
     players_list = query.all()
     
+    can_interact = current_user.role == 'manager'
+
     # Obtener datos del club del usuario
     club = Club.query.filter_by(manager_id=current_user.id).first()
-    squad_count = 0
+    squad_count = 0 if can_interact else None
     if club:
         squad_count = PlayerContract.query.filter_by(club_id=club.id).count()
     
@@ -41,10 +43,11 @@ def players():
                          players=players_list,
                          current_position=position,
                          current_league=league,
-                         current_search=search,
-                         leagues=[l[0] for l in all_leagues],
-                         positions=[p[0] for p in all_positions],
-                         squad_count=squad_count)
+                          current_search=search,
+                          leagues=[l[0] for l in all_leagues],
+                          positions=[p[0] for p in all_positions],
+                          squad_count=squad_count,
+                          can_interact=can_interact)
 
 @bp.route('/api/players')
 def api_players():
@@ -74,7 +77,9 @@ def api_players():
 @bp.route('/api/player/<int:player_id>')
 def api_player_detail(player_id):
     """API: Obtener detalles de un jugador"""
-    player = Player.query.get_or_404(player_id)
+    player = db.session.get(Player, player_id)
+    if not player:
+        abort(404)
     
     return jsonify({
         'id': player.id,

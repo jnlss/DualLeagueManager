@@ -11,11 +11,17 @@
         <div class="navbar-container">
             <a href="{{ url_for('public.landing') }}" class="navbar-brand">⚽ Dual-League Manager</a>
             <ul class="navbar-menu">
+                <li><a href="{{ url_for('public.clubs') }}">Clubes</a></li>
                 {% if current_user.is_authenticated %}
-                    <li><a href="{{ url_for('clubs.dashboard') }}">Dashboard</a></li>
+                    {% if current_user.role == 'manager' %}
+                        <li><a href="{{ url_for('clubs.dashboard') }}">Dashboard</a></li>
+                    {% endif %}
                     <li><a href="{{ url_for('market.players') }}">Mercado</a></li>
-                    <li><a href="{{ url_for('clubs.squad', club_id=current_user.clubs[0].id if current_user.clubs else 0) }}">Mi Plantilla</a></li>
-                    <li><a href="{{ url_for('stats.club_stats') }}">Estadísticas</a></li>
+                    <li><a href="{{ url_for('transfers.requests_view') }}">Solicitudes</a></li>
+                    {% if current_user.role == 'manager' and current_user.clubs %}
+                        <li><a href="{{ url_for('clubs.squad', club_id=current_user.clubs[0].id) }}">Mi Plantilla</a></li>
+                        <li><a href="{{ url_for('stats.club_stats') }}">Estadísticas</a></li>
+                    {% endif %}
                     <li><a href="{{ url_for('auth.logout') }}">Salir ({{ current_user.name }})</a></li>
                 {% else %}
                     <li><a href="{{ url_for('auth.login') }}">Inicia Sesión</a></li>

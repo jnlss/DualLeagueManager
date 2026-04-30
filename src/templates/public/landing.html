@@ -16,7 +16,11 @@
             </div>
         {% else %}
             <div class="hero-actions">
-                <a href="{{ url_for('clubs.dashboard') }}" class="btn btn-primary btn-lg">Mi Dashboard</a>
+                {% if current_user.role == 'manager' %}
+                    <a href="{{ url_for('clubs.dashboard') }}" class="btn btn-primary btn-lg">Mi Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('market.players') }}" class="btn btn-primary btn-lg">Mercado</a>
+                {% endif %}
                 <a href="{{ url_for('market.players') }}" class="btn btn-secondary btn-lg">Ir al Mercado</a>
             </div>
         {% endif %}

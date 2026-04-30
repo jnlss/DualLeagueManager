@@ -1,9 +1,10 @@
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
 from datetime import datetime
 
 db = SQLAlchemy()
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     """Modelo de usuario"""
     __tablename__ = 'users'
     
@@ -12,11 +13,15 @@ class User(db.Model):
     password = db.Column(db.String(255), nullable=False)
     name = db.Column(db.String(120), nullable=False)
     role = db.Column(db.String(20), nullable=False)  # 'manager' o 'player'
+    phone = db.Column(db.String(30), nullable=True)
+    city = db.Column(db.String(120), nullable=True)
+    birth_date = db.Column(db.Date, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relaciones
     clubs = db.relationship('Club', backref='manager', lazy=True, foreign_keys='Club.manager_id')
+    player_profile = db.relationship('Player', backref='user', uselist=False, foreign_keys='Player.user_id')
     
     def __repr__(self):
         return f'<User {self.email}>'
@@ -55,6 +60,8 @@ class Player(db.Model):
     rating = db.Column(db.Float, nullable=False)
     value = db.Column(db.Float, nullable=False)
     league = db.Column(db.String(50), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, unique=True)
+    release_clause = db.Column(db.Float, nullable=True)
     status = db.Column(db.String(20), default='available')  # 'available', 'signed', 'injured'
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
@@ -114,3 +121,23 @@ class Transaction(db.Model):
     
     def __repr__(self):
         return f'<Transaction {self.transaction_type}: {self.amount}>'
+
+
+class MembershipRequest(db.Model):
+    """Solicitud de vinculación entre club y jugador usuario."""
+    __tablename__ = 'membership_requests'
+
+    id = db.Column(db.Integer, primary_key=True)
+    club_id = db.Column(db.Integer, db.ForeignKey('clubs.id'), nullable=False, index=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('players.id'), nullable=False, index=True)
+    initiated_by = db.Column(db.String(20), nullable=False)  # 'club' o 'player'
+    request_kind = db.Column(db.String(30), nullable=False)  # 'join_request', 'club_invitation', 'precontract'
+    status = db.Column(db.String(20), default='pending', nullable=False)  # 'pending', 'accepted', 'rejected'
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    response_date = db.Column(db.DateTime, nullable=True)
+
+    club = db.relationship('Club', backref='membership_requests', lazy=True)
+    player = db.relationship('Player', backref='membership_requests', lazy=True)
+
+    def __repr__(self):
+        return f'<MembershipRequest {self.id}: {self.request_kind}/{self.status}>'

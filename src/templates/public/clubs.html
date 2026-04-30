@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Clubes - Dual-League Manager{% endblock %}
+
+{% block content %}
+<div class="clubs-public">
+    <h1>Composición pública de clubes</h1>
+
+    {% if clubs %}
+        {% for club in clubs %}
+            <div class="stat-card" style="margin-bottom: 1rem;">
+                <h3>{{ club.name }}</h3>
+                <p><strong>Manager:</strong> {{ club.manager.name }}</p>
+                <p><strong>Plantilla:</strong> {{ club.contracts|length }} jugadores</p>
+                {% if club.contracts %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Jugador</th>
+                                <th>Posición</th>
+                                <th>Liga</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contract in club.contracts %}
+                                <tr>
+                                    <td>{{ contract.player.name }}</td>
+                                    <td>{{ contract.player.position }}</td>
+                                    <td>{{ contract.player.league }}</td>
+                                    <td>{{ contract.player.rating }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Este club aún no tiene jugadores.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No hay clubes creados todavía.</p>
+    {% endif %}
+</div>
+{% endblock %}

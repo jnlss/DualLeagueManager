@@ -37,14 +37,14 @@ def init_database():
         user1 = User(
             email='manager1@example.com',
             password=generate_password_hash('password123'),
-            name='Juan García',
+            name='Manager1',
             role='manager'
         )
         
         user2 = User(
             email='manager2@example.com',
             password=generate_password_hash('password123'),
-            name='María López',
+            name='Manager2',
             role='manager'
         )
         

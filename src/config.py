@@ -1,14 +1,21 @@
 # Flask Configuration
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
+basedir = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
     """Configuración base de la aplicación"""
     FLASK_APP = 'app.py'
     SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///football_manager.db')
+    
+
+    default_db_path = os.path.join(basedir, 'football_manager.db')
+    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', f'sqlite:///{default_db_path}')
+    
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Configuración de sesión
